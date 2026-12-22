@@ -241,6 +241,33 @@ YT_COMMON_OPTS = {
     "logger": _YdlLogger(),
 }
 
+# ── ملف cookies (اختياري): بيخلّي يوتيوب يعامل الطلب كأنه من حساب مسجل ──
+_COOKIE_FILE = cfg("COOKIES_FILE") or str(APP_DIR / "cookies.txt")
+if os.path.isfile(_COOKIE_FILE):
+    YT_COMMON_OPTS["cookiefile"] = _COOKIE_FILE
+    logger.info("تم تحميل ملف الكوكيز: %s", _COOKIE_FILE)
+else:
+    logger.info("مفيش ملف cookies.txt، البوت هيشتغل من غير تسجيل دخول")
+
+# ── كوكيز من متغير بيئة (للاستضافة زي Render) ──
+_ck_env = cfg("COOKIES_TXT") or cfg("COOKIES_B64")
+if _ck_env and "cookiefile" not in YT_COMMON_OPTS:
+    try:
+        import base64 as _b64
+        _raw = _ck_env
+        if "# Netscape" not in _raw and not _raw.lstrip().startswith("#"):
+            try:
+                _raw = _b64.b64decode(_raw).decode("utf-8", "ignore")
+            except Exception:
+                pass
+        _p = str(APP_DIR / "cookies.txt")
+        with open(_p, "w", encoding="utf-8") as _f:
+            _f.write(_raw if _raw.endswith("\n") else _raw + "\n")
+        YT_COMMON_OPTS["cookiefile"] = _p
+        logger.info("تم تحميل الكوكيز من متغير البيئة")
+    except Exception as _e:
+        logger.warning("فشل تحميل الكوكيز من متغير البيئة: %s", _e)
+
 SONG_YDL_OPTS = {
     **YT_COMMON_OPTS,
     "format": "bestaudio[ext=m4a]/bestaudio/best",
