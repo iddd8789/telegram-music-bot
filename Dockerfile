@@ -32,5 +32,5 @@ COPY vendor/ejs/core.min.js vendor/ejs/lib.min.js \
 # PO Token provider server (plugin half was installed via requirements.txt)
 COPY --from=potbuild /pot/server /pot/server
 
-COPY bot.py start.sh ./
+COPY bot.py start.sh keepalive.py ./
 CMD ["sh", "start.sh"]
